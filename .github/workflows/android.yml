@@ -1,3 +1,4 @@
+
 name: DARK KNIGHT Android Build
 
 on:
@@ -20,13 +21,21 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Build APK
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Gradle 8.9
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          curl -L https://services.gradle.org/distributions/gradle-8.9-bin.zip -o gradle.zip
+          unzip -q gradle.zip -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.9/bin" >> "$GITHUB_PATH"
+
+      - name: Build APK
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: DARK-KNIGHT-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          
